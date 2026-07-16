@@ -6,7 +6,7 @@ body {
     background-color: black;
 }
 
-.carta {
+.carta, .carta_virada {
     height: 10rem;
     width: 6rem;
     display: flex;
@@ -17,14 +17,22 @@ body {
     font-size: 2rem;
 }
 
-#div_mao {
+.carta_virada {
+    background-color: grey;
+    color: grey;
+}
+
+#div_mao, #div_mao_oponente {
     display: flex;
     position: fixed;
     bottom: 1rem;
-    height: 10rem;
-    width: 40rem;
     gap: .5rem;
     justify-content: center;
+}
+
+#div_mao_oponente {
+    top: 1rem;
+    bottom: auto;
 }
 
 .em_maos {
@@ -34,4 +42,19 @@ body {
 .em_maos:hover {
     transform: translateY(-10px);
     cursor: pointer;
+}
+
+#monte {
+    position: fixed;
+    left: 20rem;
+    transition: .2s;
+}
+
+#monte:hover {
+    cursor: pointer;
+    transform: translateY(-10px);
+}
+
+.texto_monte {
+    color: white;
 }

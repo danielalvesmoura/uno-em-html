@@ -1,9 +1,15 @@
 const div_carta_jogada = document.getElementById("div_carta_jogada");
 const div_mao = document.getElementById("div_mao");
+const div_mao_oponente = document.getElementById("div_mao_oponente");
+const div_monte = document.getElementById("monte");
 
 let ultimaCartaJogada;
 
 let mao = []
+let maoOponente = []
+let vez = "jogador";
+
+vez.addEventListener("")
 
 let monte = [
     {valor: 1, cor: "blue"}, {valor: 1, cor: "red"}, {valor: 1, cor: "green"}, {valor: 1, cor: "purple"},
@@ -47,6 +53,18 @@ function renderizarMao() {
     })
 }
 
+function renderizarMaoOponente() {
+    div_mao_oponente.innerHTML = "";
+
+    maoOponente.forEach((cartaAtual, indice) => {
+        const carta = document.createElement("div");
+
+        carta.classList.add("carta_virada");
+
+        div_mao_oponente.appendChild(carta);
+    })
+}
+
 function jogarCarta(indice) {
     if(ultimaCartaJogada == null) {
         ultimaCartaJogada = mao[indice];
@@ -61,19 +79,70 @@ function jogarCarta(indice) {
     }
 }
 
+function jogarCartaOponente(indice) {
+    ultimaCartaJogada = maoOponente[indice];
+    maoOponente.splice(indice,1);
+    renderizarUltimaCartaJogada()
+    renderizarMaoOponente()
+}
+
 function pegarCarta() {
-    const rng = Math.round(Math.random() * 9) + 1;
+    const rng = Math.floor(Math.random() * monte.length);
 
     mao.push(monte[rng]);
     monte.splice(rng,1);
-    renderizarMao()
+    renderizarMao();
+    renderizarMonte();
 }
 
-function preencherMao() {
+function pegarCartaOponente() {
+    const rng = Math.floor(Math.random() * monte.length);
+
+    maoOponente.push(monte[rng]);
+    monte.splice(rng,1);
+    renderizarMaoOponente();
+    renderizarMonte();
+}
+
+function preencherMaos() {
     for(let i = 0; i < 7; i++) {
         pegarCarta();
+        pegarCartaOponente();
     }
 }
 
-preencherMao()
+function renderizarMonte() {
+    const carta = document.createElement("div");
+
+    carta.classList.add("carta_virada");
+
+    carta.addEventListener("click", () => {
+        pegarCarta();
+    })
+
+    const texto_monte = document.createElement("p");
+    texto_monte.classList.add("texto_monte");
+    texto_monte.innerHTML = "Cartas: " + monte.length;
+
+    div_monte.innerHTML = "";
+    div_monte.appendChild(carta);
+    div_monte.appendChild(texto_monte);
+}
+
+preencherMaos()
 renderizarMao()
+renderizarMonte()
+renderizarMaoOponente()
+
+while(true) {
+    if(vez == "oponente") {
+        for(let i = 0; i < maoOponente.length; i++) {
+            if(maoOponente[i].cor == ultimaCartaJogada.cor || maoOponente[i].valor == ultimaCartaJogada.valor) {
+                jogarCartaOponente(i);
+                vez = "jogador";
+                break;
+            }
+        }
+        
+    }
+}
