@@ -1,0 +1,37 @@
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: black;
+}
+
+.carta {
+    height: 10rem;
+    width: 6rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-weight: 600;
+    font-size: 2rem;
+}
+
+#div_mao {
+    display: flex;
+    position: fixed;
+    bottom: 1rem;
+    height: 10rem;
+    width: 40rem;
+    gap: .5rem;
+    justify-content: center;
+}
+
+.em_maos {
+    transition: .2s;
+}
+
+.em_maos:hover {
+    transform: translateY(-10px);
+    cursor: pointer;
+}
