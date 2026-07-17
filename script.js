@@ -2,14 +2,15 @@ const div_carta_jogada = document.getElementById("div_carta_jogada");
 const div_mao = document.getElementById("div_mao");
 const div_mao_oponente = document.getElementById("div_mao_oponente");
 const div_monte = document.getElementById("monte");
+const texto_vez = document.getElementById("texto_vez");
+
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 let ultimaCartaJogada;
 
 let mao = []
 let maoOponente = []
 let vez = "jogador";
-
-vez.addEventListener("")
 
 let monte = [
     {valor: 1, cor: "blue"}, {valor: 1, cor: "red"}, {valor: 1, cor: "green"}, {valor: 1, cor: "purple"},
@@ -22,6 +23,11 @@ let monte = [
     {valor: 8, cor: "blue"}, {valor: 8, cor: "red"}, {valor: 8, cor: "green"}, {valor: 8, cor: "purple"},
     {valor: 9, cor: "blue"}, {valor: 9, cor: "red"}, {valor: 9, cor: "green"}, {valor: 9, cor: "purple"},
 ]
+
+function trocaVez() {
+    vez == "jogador" ? vez = "oponente" : vez = "jogador";
+    texto_vez.innerHTML = `Vez: ${vez}`;
+}
 
 function renderizarUltimaCartaJogada() {
     const carta = document.createElement("div");
@@ -46,24 +52,16 @@ function renderizarMao() {
         carta.style.backgroundColor = cartaAtual.cor;
 
         carta.addEventListener("click", () => {
-            jogarCarta(indice);
+            if(vez == "jogador") {
+                jogarCarta(indice);
+            } 
         })
 
         div_mao.appendChild(carta);
     })
 }
 
-function renderizarMaoOponente() {
-    div_mao_oponente.innerHTML = "";
 
-    maoOponente.forEach((cartaAtual, indice) => {
-        const carta = document.createElement("div");
-
-        carta.classList.add("carta_virada");
-
-        div_mao_oponente.appendChild(carta);
-    })
-}
 
 function jogarCarta(indice) {
     if(ultimaCartaJogada == null) {
@@ -71,20 +69,18 @@ function jogarCarta(indice) {
         mao.splice(indice,1);
         renderizarUltimaCartaJogada()
         renderizarMao()
+        trocaVez();
+        oponenteEscolheCarta()
     } else if (mao[indice].cor == ultimaCartaJogada.cor || mao[indice].valor == ultimaCartaJogada.valor) {
         ultimaCartaJogada = mao[indice];
         mao.splice(indice,1);
         renderizarUltimaCartaJogada()
         renderizarMao()
+        trocaVez();
+        oponenteEscolheCarta()
     }
 }
 
-function jogarCartaOponente(indice) {
-    ultimaCartaJogada = maoOponente[indice];
-    maoOponente.splice(indice,1);
-    renderizarUltimaCartaJogada()
-    renderizarMaoOponente()
-}
 
 function pegarCarta() {
     const rng = Math.floor(Math.random() * monte.length);
@@ -92,15 +88,6 @@ function pegarCarta() {
     mao.push(monte[rng]);
     monte.splice(rng,1);
     renderizarMao();
-    renderizarMonte();
-}
-
-function pegarCartaOponente() {
-    const rng = Math.floor(Math.random() * monte.length);
-
-    maoOponente.push(monte[rng]);
-    monte.splice(rng,1);
-    renderizarMaoOponente();
     renderizarMonte();
 }
 
@@ -117,7 +104,9 @@ function renderizarMonte() {
     carta.classList.add("carta_virada");
 
     carta.addEventListener("click", () => {
-        pegarCarta();
+        if(vez == "jogador") {
+            pegarCarta();
+        } 
     })
 
     const texto_monte = document.createElement("p");
@@ -129,20 +118,62 @@ function renderizarMonte() {
     div_monte.appendChild(texto_monte);
 }
 
+function pegarCartaOponente() {
+    console.log("oponente pegou carta")
+
+    const rng = Math.floor(Math.random() * monte.length);
+
+    maoOponente.push(monte[rng]);
+    monte.splice(rng,1);
+    renderizarMaoOponente();
+    renderizarMonte();
+}
+
+function jogarCartaOponente(indice) {
+    ultimaCartaJogada = maoOponente[indice];
+    maoOponente.splice(indice,1);
+    renderizarUltimaCartaJogada()
+    renderizarMaoOponente()
+    trocaVez();
+}
+
+async function oponenteEscolheCarta() {
+    jogou = false;
+    while(monte.length > 0 && vez == "oponente") {
+        for(let i = 0; i < maoOponente.length; i++) {
+            if(maoOponente[i].cor == ultimaCartaJogada.cor || maoOponente[i].valor == ultimaCartaJogada.valor) {
+                await sleep(1000);
+                jogarCartaOponente(i);
+                jogou = true;
+                break;
+            }
+        }
+        if(!jogou) {
+            await sleep(200);
+            pegarCartaOponente();
+        }
+        await sleep(200);
+    }
+    renderizarMaoOponente();
+    renderizarMonte();
+}
+
+function renderizarMaoOponente() {
+    div_mao_oponente.innerHTML = "";
+
+    maoOponente.forEach((cartaAtual, indice) => {
+        const carta = document.createElement("div");
+
+        carta.classList.add("carta_virada");
+
+        div_mao_oponente.appendChild(carta);
+    })
+}
+
+
 preencherMaos()
 renderizarMao()
 renderizarMonte()
 renderizarMaoOponente()
 
-while(true) {
-    if(vez == "oponente") {
-        for(let i = 0; i < maoOponente.length; i++) {
-            if(maoOponente[i].cor == ultimaCartaJogada.cor || maoOponente[i].valor == ultimaCartaJogada.valor) {
-                jogarCartaOponente(i);
-                vez = "jogador";
-                break;
-            }
-        }
-        
-    }
-}
+

@@ -58,3 +58,9 @@ body {
 .texto_monte {
     color: white;
 }
+
+#texto_vez {
+    color: white;
+    position: fixed;
+    right: 20rem;
+}
